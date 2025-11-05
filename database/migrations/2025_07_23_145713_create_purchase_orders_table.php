@@ -18,6 +18,7 @@ return new class extends Migration
             $table->date('po_date');
             $table->string('status')->default('draft');
             $table->unsignedBigInteger('created_by')->nullable(); // penting untuk menyimpan user pembuat
+            $table->boolean('prices_confirmed')->default(false);
             $table->timestamps();
         });
 

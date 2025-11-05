@@ -18,6 +18,7 @@ class PurchaseRequestItem extends Model
         'quantity',
         'unit',
         'current_stock',
+        'unit_price',
         'notes',
     ];
 
@@ -27,5 +28,21 @@ class PurchaseRequestItem extends Model
     public function purchaseRequest(): BelongsTo
     {
         return $this->belongsTo(PurchaseRequest::class);
+    }
+
+    /**
+     * Get the supplier through the purchase request.
+     */
+    public function getSupplierAttribute()
+    {
+        return $this->purchaseRequest ? $this->purchaseRequest->supplier : null;
+    }
+
+    /**
+     * Get the associated item if it exists.
+     */
+    public function item(): BelongsTo
+    {
+        return $this->belongsTo(Item::class);
     }
 }

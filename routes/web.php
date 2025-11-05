@@ -78,16 +78,12 @@ Route::middleware('auth')->group(function () {
     });
 
     // New Purchase Order System
-    Route::prefix('new-purchase-orders')->name('new-purchase-orders.')->group(function () {
-        Route::get('/', [\App\Http\Controllers\NewPurchaseOrderController::class, 'index'])->name('index');
-        Route::get('/create/{pr}', [\App\Http\Controllers\NewPurchaseOrderController::class, 'create'])->name('create');
-        Route::post('/', [\App\Http\Controllers\NewPurchaseOrderController::class, 'store'])->name('store');
-        Route::get('/{po}', [\App\Http\Controllers\NewPurchaseOrderController::class, 'show'])->name('show');
-        Route::get('/{po}/pdf', [\App\Http\Controllers\NewPurchaseOrderController::class, 'generatePDF'])->name('pdf');
-        Route::post('/{po}/mark-sent', [\App\Http\Controllers\NewPurchaseOrderController::class, 'markAsSent'])->name('mark-sent');
-        Route::post('/{po}/confirm', [\App\Http\Controllers\NewPurchaseOrderController::class, 'confirm'])->name('confirm');
-        Route::post('/{po}/create-gr', [\App\Http\Controllers\NewPurchaseOrderController::class, 'createGR'])->name('create-gr');
-        Route::post('/{po}/create-invoice', [\App\Http\Controllers\NewPurchaseOrderController::class, 'createInvoice'])->name('create-invoice');
+    Route::prefix('new-purchase-orders')->name('new-purchase-orders.')->middleware(['auth'])->group(function () {
+        Route::get('/', [NewPurchaseOrderController::class, 'index'])->name('index');
+        Route::get('/create-direct/{purchaseRequest}', [NewPurchaseOrderController::class, 'createDirectPO'])->name('create-direct');
+        Route::get('/{purchaseOrder}', [NewPurchaseOrderController::class, 'show'])->name('show');
+        Route::get('/{purchaseOrder}/pdf', [NewPurchaseOrderController::class, 'generatePDF'])->name('pdf');
+        Route::post('/{purchaseOrder}/mark-sent', [NewPurchaseOrderController::class, 'markAsSent'])->name('mark-sent');
     });
 
     // Goods Receipts
@@ -271,19 +267,20 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/log-error', [App\Http\Controllers\Api\ErrorLogController::class, 'store'])
         ->name('api.log-error');
 
-    // New Purchase Order System (Replaces old PO system)
-    Route::middleware(['auth'])->group(function () {
-        Route::prefix('new-purchase-orders')->name('new-purchase-orders.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\NewPurchaseOrderController::class, 'index'])->name('index');
-            Route::get('/create/{pr}', [\App\Http\Controllers\NewPurchaseOrderController::class, 'create'])->name('create');
-            Route::post('/', [\App\Http\Controllers\NewPurchaseOrderController::class, 'store'])->name('store');
-            Route::get('/{po}', [\App\Http\Controllers\NewPurchaseOrderController::class, 'show'])->name('show');
-            Route::get('/{po}/pdf', [\App\Http\Controllers\NewPurchaseOrderController::class, 'generatePDF'])->name('pdf');
-            Route::post('/{po}/mark-sent', [\App\Http\Controllers\NewPurchaseOrderController::class, 'markAsSent'])->name('mark-sent');
-            Route::post('/{po}/confirm', [\App\Http\Controllers\NewPurchaseOrderController::class, 'confirm'])->name('confirm');
-            Route::post('/{po}/create-gr', [\App\Http\Controllers\NewPurchaseOrderController::class, 'createGR'])->name('create-gr');
-            Route::post('/{po}/create-invoice', [\App\Http\Controllers\NewPurchaseOrderController::class, 'createInvoice'])->name('create-invoice');
-        });
+    // New Purchase Order System
+    Route::prefix('new-purchase-orders')->name('new-purchase-orders.')->middleware(['auth'])->group(function () {
+        Route::get('/', [NewPurchaseOrderController::class, 'index'])->name('index');
+        Route::get('/create-direct/{purchaseRequest}', [NewPurchaseOrderController::class, 'createDirectPO'])->name('create-direct');
+        Route::get('/{po}', [NewPurchaseOrderController::class, 'show'])->name('show');
+        Route::get('/{po}/pdf', [NewPurchaseOrderController::class, 'generatePDF'])->name('pdf');
+        Route::post('/{po}/confirm', [NewPurchaseOrderController::class, 'confirm'])->name('confirm');
+        Route::post('/{po}/create-gr', [NewPurchaseOrderController::class, 'createGR'])->name('create-gr');
+        Route::post('/{po}/create-invoice', [NewPurchaseOrderController::class, 'createInvoice'])->name('create-invoice');
+        
+        // Price management routes
+        Route::get('/{po}/prices/edit', [NewPurchaseOrderController::class, 'editPrices'])->name('prices.edit');
+        Route::put('/{po}/prices', [NewPurchaseOrderController::class, 'updatePrices'])->name('prices.update');
+        Route::post('/{po}/prices/confirm', [NewPurchaseOrderController::class, 'confirmPrices'])->name('prices.confirm');
     });
 });
 

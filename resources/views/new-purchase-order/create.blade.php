@@ -6,48 +6,58 @@
             <div class="col-12">
                 <div class="card">
                     <div class="card-header">
-                        <h5 class="mb-0">Buat Purchase Order dari PR #{{ $purchaseRequest->pr_number }}</h5>
+                        <h5 class="mb-0">Buat Purchase Order dari PR #{{ $pr->pr_number }}</h5>
                     </div>
                     <div class="card-body">
                         <form action="{{ route('new-purchase-orders.store') }}" method="POST">
                             @csrf
-                            <input type="hidden" name="purchase_request_id" value="{{ $purchaseRequest->id }}">
+                            <input type="hidden" name="pr_id" value="{{ $pr->id }}">
+                            <input type="hidden" name="supplier_id" value="{{ $pr->supplier_id }}">
 
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <div class="mb-3">
                                         <label class="form-label">Nomor PR</label>
-                                        <input type="text" class="form-control" value="{{ $purchaseRequest->pr_number }}" readonly>
+                                        <input type="text" class="form-control" value="{{ $pr->pr_number }}" readonly>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Tanggal PR</label>
-                                        <input type="text" class="form-control" value="{{ $purchaseRequest->request_date->format('d/m/Y') }}" readonly>
+                                        <input type="text" class="form-control" value="{{ $pr->request_date->format('d/m/Y') }}" readonly>
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Diminta Oleh</label>
-                                        <input type="text" class="form-control" value="{{ $purchaseRequest->requester->name }}" readonly>
+                                        <input type="text" class="form-control" value="{{ $pr->requester->name }}" readonly>
                                     </div>
                                 </div>
                                 <div class="col-md-6">
                                     <div class="mb-3">
-                                        <label class="form-label required">Nomor PO</label>
-                                        <input type="text" name="po_number" class="form-control @error('po_number') is-invalid @enderror" 
-                                               value="{{ old('po_number') }}" required>
-                                        @error('po_number')
+                                        <label class="form-label">Kontak Person</label>
+                                        <input type="text" name="contact_person" class="form-control @error('contact_person') is-invalid @enderror" 
+                                               value="{{ old('contact_person') }}" required>
+                                        @error('contact_person')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="mb-3">
-                                        <label class="form-label required">Tanggal PO</label>
-                                        <input type="date" name="po_date" class="form-control @error('po_date') is-invalid @enderror"
-                                               value="{{ old('po_date', date('Y-m-d')) }}" required>
-                                        @error('po_date')
+                                        <label class="form-label">Kontak Telepon</label>
+                                        <input type="text" name="contact_phone" class="form-control @error('contact_phone') is-invalid @enderror" 
+                                               value="{{ old('contact_phone') }}" required>
+                                        @error('contact_phone')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Perkiraan Tanggal Pengiriman</label>
+                                        <input type="date" name="estimated_delivery_date" class="form-control @error('estimated_delivery_date') is-invalid @enderror"
+                                               value="{{ old('estimated_delivery_date', date('Y-m-d', strtotime('+7 days'))) }}" required>
+                                        @error('estimated_delivery_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label">Supplier</label>
-                                        <input type="text" class="form-control" value="{{ $purchaseRequest->supplier->name }}" readonly>
+                                        <input type="text" class="form-control" value="{{ $pr->supplier->name }}" readonly>
+                                        <input type="hidden" name="supplier_id" value="{{ $pr->supplier_id }}">
                                     </div>
                                 </div>
                             </div>
@@ -64,29 +74,27 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($purchaseRequest->items as $item)
+                                        @foreach($pr->items as $item)
                                             <tr>
                                                 <td>
-                                                    {{ $item->supplierProduct->name }}
-                                                    <input type="hidden" name="items[{{ $loop->index }}][supplier_product_id]"
-                                                           value="{{ $item->supplier_product_id }}">
+                                                    {{ $item->product_name }}
                                                 </td>
                                                 <td>
                                                     <input type="number" class="form-control" 
                                                            name="items[{{ $loop->index }}][quantity]"
                                                            value="{{ $item->quantity }}" readonly>
                                                 </td>
-                                                <td>{{ $item->supplierProduct->unit }}</td>
+                                                <td>{{ $item->unit }}</td>
                                                 <td>
-                                                    <input type="number" class="form-control" 
-                                                           name="items[{{ $loop->index }}][price]"
-                                                           value="{{ $item->price }}" required
-                                                           min="0" step="1">
+                                                    <input type="number" class="form-control text-end unit-price" 
+                                                           name="items[{{ $loop->index }}][unit_price]"
+                                                           value="{{ old("items.{$loop->index}.unit_price", 0) }}" required
+                                                           min="0" step="1000">
+                                                    <input type="hidden" name="items[{{ $loop->index }}][id]" value="{{ $item->id }}">
+                                                    <input type="hidden" name="items[{{ $loop->index }}][notes]" value="">
                                                 </td>
                                                 <td class="text-end">
-                                                    <span class="item-total">
-                                                        {{ number_format($item->quantity * $item->price) }}
-                                                    </span>
+                                                    <span class="item-total">0</span>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -127,21 +135,22 @@
         function updateTotals() {
             let grandTotal = 0;
             document.querySelectorAll('tbody tr').forEach(row => {
-                const quantity = parseFloat(row.querySelector('input[name$="[quantity]"]').value) || 0;
-                const price = parseFloat(row.querySelector('input[name$="[price]"]').value) || 0;
-                const total = quantity * price;
+                const quantity = parseFloat(row.querySelector('.quantity').value) || 0;
+                const unitPrice = parseFloat(row.querySelector('.unit-price').value) || 0;
+                const total = quantity * unitPrice;
                 
-                row.querySelector('.item-total').textContent = total.toLocaleString();
+                row.querySelector('.item-total').textContent = total.toLocaleString('id-ID');
                 grandTotal += total;
             });
             
-            document.getElementById('grand-total').textContent = grandTotal.toLocaleString();
+            document.getElementById('grand-total').textContent = grandTotal.toLocaleString('id-ID');
         }
 
-        document.querySelectorAll('input[name$="[price]"]').forEach(input => {
+        document.querySelectorAll('.unit-price').forEach(input => {
             input.addEventListener('input', updateTotals);
         });
 
+        // Initial calculation
         updateTotals();
     </script>
     @endpush

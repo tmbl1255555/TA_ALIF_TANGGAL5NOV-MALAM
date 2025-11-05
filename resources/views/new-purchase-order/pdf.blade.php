@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Purchase Order #{{ $purchaseOrder->po_number }}</title>
+    <title>Purchase Order #{{ $po->po_number }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -11,22 +11,30 @@
             font-size: 12px;
         }
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .header h1 {
-            margin: 0;
-            padding: 0;
-            font-size: 24px;
-        }
-        .info-section {
             margin-bottom: 20px;
         }
-        .info-section table {
-            width: 100%;
+        .company-info {
+            float: left;
+            width: 60%;
         }
-        .info-section td {
-            padding: 2px 0;
+        .document-info {
+            float: right;
+            width: 35%;
+        }
+        .document-title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+            clear: both;
+        }
+        .info-table {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .info-table td {
+            padding: 3px;
+            vertical-align: top;
         }
         .items-table {
             width: 100%;
@@ -43,17 +51,28 @@
         .text-end {
             text-align: right;
         }
-        .footer {
-            margin-top: 50px;
+        .total-section {
+            width: 40%;
+            float: right;
+            margin-top: 20px;
         }
         .signature-section {
+            clear: both;
             width: 100%;
-            margin-top: 80px;
+            margin-top: 50px;
+            page-break-inside: avoid;
         }
         .signature-box {
             float: left;
             width: 30%;
             text-align: center;
+            margin: 0 1.5%;
+        }
+        .terms {
+            clear: both;
+            margin-top: 30px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
         }
         .clear {
             clear: both;
@@ -62,93 +81,125 @@
 </head>
 <body>
     <div class="header">
-        <h1>PURCHASE ORDER</h1>
-        <p>Nomor: {{ $purchaseOrder->po_number }}</p>
+        <div class="company-info">
+            <img src="data:image/png;base64,{{ base64_encode(file_get_contents(public_path('images/logo.png'))) }}" height="50">
+            <h3>PAPER</h3>
+            <p>Telp: 085881183380<br>
+            Email: buy@paper.id</p>
+        </div>
+        <div class="document-info">
+            <table>
+                <tr>
+                    <td>Referensi</td>
+                    <td>: {{ $po->po_number }}</td>
+                </tr>
+                <tr>
+                    <td>Tanggal</td>
+                    <td>: {{ $po->po_date ? $po->po_date->format('d/m/Y') : now()->format('d/m/Y') }}</td>
+                </tr>
+                <tr>
+                    <td>Halaman</td>
+                    <td>: 1/1</td>
+                </tr>
+            </table>
+        </div>
     </div>
 
-    <div class="info-section">
-        <table>
-            <tr>
-                <td style="width: 50%; vertical-align: top;">
-                    <strong>Kepada:</strong><br>
-                    {{ $purchaseOrder->supplier->name }}<br>
-                    {{ $purchaseOrder->supplier->address }}<br>
-                    Telp: {{ $purchaseOrder->supplier->phone }}<br>
-                    Email: {{ $purchaseOrder->supplier->email }}
-                </td>
-                <td style="width: 50%; vertical-align: top;">
-                    <table>
-                        <tr>
-                            <td style="width: 100px">Tanggal PO</td>
-                            <td>: {{ $purchaseOrder->po_date->format('d/m/Y') }}</td>
-                        </tr>
-                        <tr>
-                            <td>Nomor PR</td>
-                            <td>: {{ $purchaseOrder->purchaseRequest->pr_number }}</td>
-                        </tr>
-                        <tr>
-                            <td>Tanggal PR</td>
-                            <td>: {{ $purchaseOrder->purchaseRequest->request_date->format('d/m/Y') }}</td>
-                        </tr>
-                    </table>
-                </td>
-            </tr>
-        </table>
-    </div>
+    <div class="document-title">Purchase Order</div>
+
+    <table class="info-table">
+        <tr>
+            <td style="width: 50%">
+                <strong>Order Ke:</strong><br>
+                {{ $po->supplier->name }}<br>
+                {{ $po->supplier->address }}<br>
+                Indonesia<br>
+                Tel: {{ $po->supplier->phone }}<br>
+                Email: {{ $po->supplier->email }}
+            </td>
+        </tr>
+    </table>
 
     <table class="items-table">
         <thead>
             <tr>
-                <th>No</th>
                 <th>Produk</th>
-                <th>Jumlah</th>
-                <th>Satuan</th>
+                <th>Kuantitas</th>
                 <th>Harga</th>
+                <th>Diskon</th>
+                <th>Pajak</th>
                 <th>Total</th>
             </tr>
         </thead>
         <tbody>
-            @foreach($purchaseOrder->items as $item)
+            @foreach($po->items as $item)
                 <tr>
-                    <td style="width: 30px; text-align: center;">{{ $loop->iteration }}</td>
-                    <td>{{ $item->supplierProduct->name }}</td>
-                    <td style="width: 80px; text-align: center;">{{ $item->quantity }}</td>
-                    <td style="width: 80px; text-align: center;">{{ $item->supplierProduct->unit }}</td>
-                    <td style="width: 120px;" class="text-end">{{ number_format($item->price) }}</td>
-                    <td style="width: 120px;" class="text-end">{{ number_format($item->quantity * $item->price) }}</td>
+                    <td>{{ $item->product_name }}</td>
+                    <td style="text-align: center;">{{ $item->quantity }} {{ $item->unit }}</td>
+                    <td class="text-end">{{ number_format($item->unit_price) }}</td>
+                    <td class="text-end">0%</td>
+                    <td class="text-end">0%</td>
+                    <td class="text-end">{{ number_format($item->quantity * $item->unit_price) }}</td>
                 </tr>
             @endforeach
         </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="5" class="text-end">Total</th>
-                <th class="text-end">{{ number_format($purchaseOrder->total_amount) }}</th>
-            </tr>
-        </tfoot>
     </table>
 
-    @if($purchaseOrder->notes)
-        <div style="margin-bottom: 20px;">
-            <strong>Catatan:</strong><br>
-            {{ $purchaseOrder->notes }}
-        </div>
-    @endif
+    <div class="total-section">
+        <table class="info-table">
+            <tr>
+                <td>Subtotal</td>
+                <td class="text-end">Rp {{ number_format($po->total_amount) }}</td>
+            </tr>
+            <tr>
+                <td>Diskon</td>
+                <td class="text-end">Rp 0</td>
+            </tr>
+            <tr>
+                <td>Total</td>
+                <td class="text-end">Rp {{ number_format($po->total_amount) }}</td>
+            </tr>
+            <tr>
+                <td>Pajak</td>
+                <td class="text-end">Rp 0</td>
+            </tr>
+            <tr>
+                <td>Pajak Included</td>
+                <td class="text-end">Rp 0</td>
+            </tr>
+            <tr>
+                <td><strong>Jumlah Tertagih:</strong></td>
+                <td class="text-end"><strong>Rp {{ number_format($po->total_amount) }}</strong></td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="terms">
+        <h4>Syarat & Ketentuan:</h4>
+        <ol>
+            <li>Harga tersebut di atas berlaku tetap sampai dengan pengiriman barang</li>
+            <li>Bank Bersama: [Detail Bank]</li>
+            <li>Pembayaran dilakukan setelah barang diterima dengan lengkap</li>
+        </ol>
+    </div>
 
     <div class="signature-section">
         <div class="signature-box">
             Dibuat oleh,<br><br><br><br>
-            {{ $purchaseOrder->creator->name }}<br>
+            _________________<br>
+            {{ $po->creator->name }}<br>
             {{ now()->format('d/m/Y') }}
         </div>
         <div class="signature-box">
             Disetujui oleh,<br><br><br><br>
             _________________<br>
-            Supervisor
+            {{ auth()->user()->name }}<br>
+            {{ auth()->user()->position ?? 'Supervisor' }}
         </div>
         <div class="signature-box">
             Diterima oleh,<br><br><br><br>
             _________________<br>
-            Supplier
+            {{ $po->supplier->name }}
         </div>
         <div class="clear"></div>
     </div>

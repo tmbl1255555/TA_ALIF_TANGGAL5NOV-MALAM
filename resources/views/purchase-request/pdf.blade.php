@@ -109,11 +109,6 @@
                 <td>Diminta Oleh</td>
                 <td>:</td>
                 <td>{{ $pr->requester->name }}</td>
-                @if($pr->approver)
-                <td>Disetujui Oleh</td>
-                <td>:</td>
-                <td>{{ $pr->approver->name }}</td>
-                @endif
             </tr>
         </table>
     </div>
@@ -151,18 +146,11 @@
     @endif
 
     <div class="signature-section">
-        <div class="signature-box" style="width: 45%; margin-right: 10%;">
-            <div>Dibuat oleh,</div>
-            <div class="signature-line">
-                {{ $pr->requester->name }}<br>
-                Admin Gudang
-            </div>
-        </div>
-        <div class="signature-box" style="width: 45%;">
+        <div class="signature-box" style="width: 100%; text-align: right; margin-right: 50px;">
             <div>Disetujui oleh,</div>
-            <div class="signature-line">
+            <div class="signature-line" style="width: 200px; float: right;">
                 {{ $pr->approver ? $pr->approver->name : '________________' }}<br>
-                Manager Operasional
+                {{ $pr->approver ? $pr->approver->position : '________________' }}
             </div>
         </div>
         <div class="clear"></div>

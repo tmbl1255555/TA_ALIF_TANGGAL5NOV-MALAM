@@ -101,7 +101,7 @@
                                                     @endif
 
                                                     @if($pr->status === 'approved' && !$pr->purchaseOrders()->exists())
-                                                        <a href="{{ route('new-purchase-orders.create', $pr->id) }}" 
+                                                        <a href="{{ route('new-purchase-orders.create-direct', $pr->id) }}" 
                                                            class="btn btn-primary btn-sm">
                                                             <i class="fas fa-file-alt"></i> Buat PO
                                                         </a>

@@ -91,4 +91,20 @@ class PurchaseOrder extends Model
     {
         return $this->hasMany(Invoice::class);
     }
+
+    /**
+     * User who sent/processed the PO.
+     */
+    public function sender(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'sent_by');
+    }
+
+    /**
+     * User who received the goods.
+     */
+    public function receiver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'received_by');
+    }
 }

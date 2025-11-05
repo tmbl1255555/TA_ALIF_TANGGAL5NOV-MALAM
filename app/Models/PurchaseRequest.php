@@ -111,38 +111,7 @@ class PurchaseRequest extends Model
      */
     public function canConvertToPO(): bool
     {
-        return $this->approval_status === 'approved' && 
-               $this->status === 'approved' &&
+        return $this->status === 'approved' && 
                !$this->purchaseOrders()->exists();
-    }
-
-    /**
-     * Convert approved PR to PO
-     */
-    public function convertToPO($userId)
-    {
-        if (!$this->canConvertToPO()) {
-            throw new \Exception('This PR cannot be converted to PO');
-        }
-
-        $po = PurchaseOrder::create([
-            'po_number' => 'PO-' . date('Ymd') . '-' . str_pad($this->id, 4, '0', STR_PAD_LEFT),
-            'purchase_request_id' => $this->id,
-            'po_date' => Carbon::now(),
-            'status' => 'draft',
-            'created_by' => $userId
-        ]);
-
-        // Copy items from PR to PO
-        foreach ($this->items as $item) {
-            $po->items()->create([
-                'item_id' => $item->item_id,
-                'quantity' => $item->quantity,
-                'unit_price' => $item->estimated_unit_price,
-                'notes' => $item->notes
-            ]);
-        }
-
-        return $po;
     }
 }

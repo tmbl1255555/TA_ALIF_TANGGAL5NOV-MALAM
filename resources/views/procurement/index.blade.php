@@ -67,7 +67,10 @@
                                 {{-- PO column --}}
                                 <td class="text-center">
                                     @if (!$po && $pr->status === 'approved')
-                                        <a href="{{ route('new-purchase-orders.create', ['pr' => $pr->id]) }}" class="btn btn-sm btn-primary">Buat PO</a>
+                                        <a href="{{ route('new-purchase-orders.create-direct', ['purchaseRequest' => $pr->id]) }}" 
+                                           class="btn btn-sm btn-primary">
+                                            Buat PO
+                                        </a>
                                     @elseif ($po)
                                         <div><strong>No PO:</strong> {{ $po->po_number }}</div>
                                         <div><strong>Status:</strong>

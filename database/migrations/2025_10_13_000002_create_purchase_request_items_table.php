@@ -27,6 +27,9 @@ return new class extends Migration
             $table->integer('quantity');
             $table->string('unit')->default('pcs');
             $table->integer('current_stock')->default(0);
+            $table->decimal('unit_price', 15, 2)->nullable();
+            $table->foreignId('supplier_id')->nullable()->constrained()->onDelete('set null');
+            $table->foreignId('item_id')->nullable()->constrained()->onDelete('set null');
             $table->text('notes')->nullable();
             $table->timestamps();
         });

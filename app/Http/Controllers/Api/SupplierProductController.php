@@ -10,28 +10,6 @@ use Illuminate\Support\Facades\Log;
 
 class SupplierProductController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware(function ($request, $next) {
-            Log::info('Incoming request to SupplierProductController', [
-                'url' => $request->fullUrl(),
-                'method' => $request->method(),
-                'ajax' => $request->ajax()
-            ]);
-            return $next($request);
-        });
-    }
-    public function __construct()
-    {
-        $this->middleware(function ($request, $next) {
-            Log::info('Incoming request to SupplierProductController', [
-                'url' => $request->fullUrl(),
-                'method' => $request->method(),
-                'ajax' => $request->ajax()
-            ]);
-            return $next($request);
-        });
-{
     /**
      * Get all items associated with a supplier
      */
@@ -116,4 +94,5 @@ class SupplierProductController extends Controller
             ], 500);
         }
     }
+    
 }

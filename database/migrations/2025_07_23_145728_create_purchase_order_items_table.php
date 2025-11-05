@@ -17,6 +17,9 @@ return new class extends Migration
             $table->foreignId('item_id')->nullable()->constrained()->nullOnDelete();
             $table->integer('quantity');
             $table->decimal('unit_price', 12, 2);
+            $table->boolean('is_estimated_price')->default(false);
+            $table->text('price_notes')->nullable();
+            $table->decimal('final_unit_price', 12, 2)->nullable();
             $table->timestamps();
         });
 
